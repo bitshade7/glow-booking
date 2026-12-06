@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block body %}
+<h2>{{ "All bookings" if session.role == "staff" else "My bookings" }}</h2>
+<table><tr><th>ID</th><th>Customer</th><th>Service</th><th>Time</th></tr>
+{% for r in rows %}<tr><td><a href="/bookings/{{ r.id }}">{{ r.id }}</a></td><td>{{ r.full_name }}</td><td>{{ r.service }}</td><td>{{ r.slot }}</td></tr>{% endfor %}
+</table>{% endblock %}

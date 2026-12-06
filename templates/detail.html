@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}
+<h2>Booking #{{ b.id }}</h2>
+<p><b>Customer:</b> {{ b.full_name }}<br><b>Phone:</b> {{ b.phone }}<br><b>Email:</b> {{ b.email }}</p>
+<p><b>Service:</b> {{ b.service }}<br><b>Time:</b> {{ b.slot }}<br><b>Stylist:</b> {{ b.stylist }}</p>
+<p><b>Notes:</b> {{ b.notes }}</p><a href="/bookings">Back</a>
+{% endblock %}
