@@ -1,0 +1,108 @@
+
+=================================================
+### 1. Customer A logs in (POST /login)
+=================================================
+$ curl -i -b cookies.txt -c cookies.txt -X POST -d username=customerA&password=demo123 http://127.0.0.1:5000/login
+HTTP/1.1 302 FOUND
+Server: Werkzeug/3.1.9 Python/3.12.3
+Date: Sun, 06 Dec 2026 14:10:16 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 205
+Location: /bookings
+Vary: Cookie
+Set-Cookie: session=eyJuYW1lIjoiQ3VzdG9tZXIgQSAoU2FyYSBEZW1vKSIsInJvbGUiOiJjdXN0b21lciIsInVzZXJfaWQiOjJ9.axVsyA.BFnpbqXQLwIJ3fHwMpK0Trlvj38; HttpOnly; Path=/
+Connection: close
+
+<!doctype html>
+<html lang=en>
+<title>Redirecting...</title>
+<h1>Redirecting...</h1>
+<p>You should be redirected automatically to the target URL: <a href="/bookings">/bookings</a>. If not, click the link.
+
+
+=================================================
+### 2. Customer A opens own booking list
+=================================================
+$ curl -i -b cookies.txt -c cookies.txt http://127.0.0.1:5000/bookings
+HTTP/1.1 200 OK
+Server: Werkzeug/3.1.9 Python/3.12.3
+Date: Sun, 06 Dec 2026 14:10:16 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 874
+Vary: Cookie
+Connection: close
+
+<!doctype html><html><head><meta charset="utf-8"><title>Glow Beauty Salon</title>
+<style>body{font-family:sans-serif;max-width:720px;margin:2rem auto;padding:0 1rem}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:6px;text-align:left}
+nav{margin-bottom:1rem}.err{color:#b00}</style></head><body>
+<h1>Glow Beauty Salon <small>(test app, fake data)</small></h1>
+<nav>Logged in as Customer A (Sara Demo) (customer) | <a href="/bookings">Bookings</a> | <a href="/logout">Logout</a></nav>
+
+<h2>My bookings</h2>
+<table><tr><th>ID</th><th>Customer</th><th>Service</th><th>Time</th></tr>
+<tr><td><a href="/bookings/101">101</a></td><td>Customer A (Sara Demo)</td><td>Haircut</td><td>2026-12-10 11:00</td></tr><tr><td><a href="/bookings/102">102</a></td><td>Customer A (Sara Demo)</td><td>Facial</td><td>2026-12-18 15:30</td></tr>
+</table></body></html>
+
+=================================================
+### 3. Customer A opens OWN booking 101 (expected, allowed)
+=================================================
+$ curl -i -b cookies.txt -c cookies.txt http://127.0.0.1:5000/bookings/101
+HTTP/1.1 200 OK
+Server: Werkzeug/3.1.9 Python/3.12.3
+Date: Sun, 06 Dec 2026 14:10:16 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 836
+Vary: Cookie
+Connection: close
+
+<!doctype html><html><head><meta charset="utf-8"><title>Glow Beauty Salon</title>
+<style>body{font-family:sans-serif;max-width:720px;margin:2rem auto;padding:0 1rem}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:6px;text-align:left}
+nav{margin-bottom:1rem}.err{color:#b00}</style></head><body>
+<h1>Glow Beauty Salon <small>(test app, fake data)</small></h1>
+<nav>Logged in as Customer A (Sara Demo) (customer) | <a href="/bookings">Bookings</a> | <a href="/logout">Logout</a></nav>
+
+<h2>Booking #101</h2>
+<p><b>Customer:</b> Customer A (Sara Demo)<br><b>Phone:</b> 0300-1111111<br><b>Email:</b> sara.demo@example.test</p>
+<p><b>Service:</b> Haircut<br><b>Time:</b> 2026-12-10 11:00<br><b>Stylist:</b> Stylist Zara</p>
+<p><b>Notes:</b> Sample note: trim only</p><a href="/bookings">Back</a>
+</body></html>
+
+=================================================
+### 4. Customer A changes ID to 201, which belongs to Customer B
+=================================================
+$ curl -i -b cookies.txt -c cookies.txt http://127.0.0.1:5000/bookings/201
+HTTP/1.1 403 FORBIDDEN
+Server: Werkzeug/3.1.9 Python/3.12.3
+Date: Sun, 06 Dec 2026 14:10:16 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 213
+Vary: Cookie
+Connection: close
+
+<!doctype html>
+<html lang=en>
+<title>403 Forbidden</title>
+<h1>Forbidden</h1>
+<p>You don&#39;t have the permission to access the requested resource. It is either read-protected or not readable by the server.</p>
+
+
+=================================================
+### 5. Customer A changes ID to 301, which belongs to Customer C
+=================================================
+$ curl -i -b cookies.txt -c cookies.txt http://127.0.0.1:5000/bookings/301
+HTTP/1.1 403 FORBIDDEN
+Server: Werkzeug/3.1.9 Python/3.12.3
+Date: Sun, 06 Dec 2026 14:10:16 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 213
+Vary: Cookie
+Connection: close
+
+<!doctype html>
+<html lang=en>
+<title>403 Forbidden</title>
+<h1>Forbidden</h1>
+<p>You don&#39;t have the permission to access the requested resource. It is either read-protected or not readable by the server.</p>
+
