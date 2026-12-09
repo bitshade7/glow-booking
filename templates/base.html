@@ -1,7 +1,58 @@
-<!doctype html><html><head><meta charset="utf-8"><title>Glow Beauty Salon</title>
-<style>body{font-family:sans-serif;max-width:720px;margin:2rem auto;padding:0 1rem}
-table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:6px;text-align:left}
-nav{margin-bottom:1rem}.err{color:#b00}</style></head><body>
-<h1>Glow Beauty Salon <small>(test app, fake data)</small></h1>
-{% if session.user_id %}<nav>Logged in as {{ session.name }} ({{ session.role }}) | <a href="/bookings">Bookings</a> | <a href="/logout">Logout</a></nav>{% endif %}
-{% block body %}{% endblock %}</body></html>
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glow Beauty Salon</title>
+<style>
+:root{--rose:#c2587a;--rose-dark:#9c3d5c;--gold:#c9a24d;--ink:#2b2230;--muted:#7b7083;--bg1:#fff5f7;--bg2:#f3e8ff;--card:#ffffffd9}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+ background:radial-gradient(circle at 15% 10%,#ffd9e4 0,transparent 40%),radial-gradient(circle at 85% 90%,#e6d4ff 0,transparent 45%),linear-gradient(135deg,var(--bg1),var(--bg2));background-attachment:fixed}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:16px 6vw;background:#ffffffb3;backdrop-filter:blur(10px);border-bottom:1px solid #f0dbe3;position:sticky;top:0}
+.brand{font-family:Georgia,"Times New Roman",serif;font-size:1.6rem;letter-spacing:.5px;color:var(--rose-dark);text-decoration:none}
+.brand span{color:var(--gold)}
+nav{display:flex;gap:14px;align-items:center;font-size:.95rem}
+nav a{color:var(--ink);text-decoration:none;padding:7px 14px;border-radius:999px}
+nav a:hover{background:#f7e3ea}
+.user{color:var(--muted);font-size:.9rem}
+.pill{display:inline-block;background:linear-gradient(135deg,var(--rose),var(--gold));color:#fff;padding:2px 10px;border-radius:999px;font-size:.75rem;margin-left:6px;text-transform:capitalize}
+main{max-width:900px;margin:36px auto;padding:0 5vw}
+.card{background:var(--card);border-radius:20px;padding:28px;box-shadow:0 18px 40px -18px rgba(156,61,92,.35);border:1px solid #fff}
+h2{font-family:Georgia,serif;font-weight:600;margin:0 0 18px;font-size:1.8rem;color:var(--ink)}
+.btn{display:inline-block;border:0;cursor:pointer;padding:12px 26px;border-radius:999px;font-size:1rem;color:#fff;text-decoration:none;
+ background:linear-gradient(135deg,var(--rose),var(--rose-dark));box-shadow:0 10px 20px -8px rgba(156,61,92,.6);transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.err{background:#ffe8ec;color:#a3203f;padding:10px 14px;border-radius:12px;margin-bottom:14px}
+.notice{text-align:center;color:var(--muted);font-size:.8rem;margin:26px 0}
+table{width:100%;border-collapse:separate;border-spacing:0 10px}
+th{text-align:left;color:var(--muted);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;padding:0 14px}
+td{background:#fff;padding:14px;border-top:1px solid #f4e6ec;border-bottom:1px solid #f4e6ec}
+td:first-child{border-left:1px solid #f4e6ec;border-radius:14px 0 0 14px}
+td:last-child{border-right:1px solid #f4e6ec;border-radius:0 14px 14px 0}
+tr:hover td{background:#fff7fa}
+td a{color:var(--rose-dark);font-weight:700;text-decoration:none}
+.tag{background:#f6e7ff;color:#6b3fa0;padding:3px 10px;border-radius:999px;font-size:.82rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+.box{background:#fff;border-radius:16px;padding:16px 18px;border:1px solid #f4e6ec}
+.box small{display:block;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-size:.7rem;margin-bottom:4px}
+.box b{font-size:1.05rem}
+.login-wrap{max-width:420px;margin:7vh auto}
+.login-wrap .logo{text-align:center;font-family:Georgia,serif;font-size:2.4rem;color:var(--rose-dark);margin-bottom:4px}
+.login-wrap .logo span{color:var(--gold)}
+.login-wrap p.sub{text-align:center;color:var(--muted);margin:0 0 24px}
+label{display:block;font-size:.85rem;color:var(--muted);margin:14px 0 6px}
+input{width:100%;padding:13px 16px;border:1px solid #ecd5de;border-radius:12px;font-size:1rem;background:#fff;outline:none}
+input:focus{border-color:var(--rose);box-shadow:0 0 0 4px #c2587a22}
+.login-wrap .btn{width:100%;margin-top:22px}
+.hint{margin-top:18px;font-size:.8rem;color:var(--muted);text-align:center}
+@media(max-width:600px){.grid{grid-template-columns:1fr}header.top{flex-direction:column;gap:8px}}
+</style></head><body>
+<header class="top">
+ <a class="brand" href="/bookings">Glow <span>Beauty</span> Salon</a>
+ {% if session.user_id %}
+ <nav><span class="user">{{ session.name }}<span class="pill">{{ session.role }}</span></span>
+ <a href="/bookings">Bookings</a>{% if session.role == 'customer' %}<a href="/clients/{{ session.user_id }}">My profile</a>{% endif %}{% if session.role in ('staff','owner') %}<a href="/staff/dashboard">Staff</a>{% endif %}{% if session.role == 'owner' %}<a href="/owner/revenue">Owner</a>{% endif %}<a href="/logout">Logout</a></nav>
+ {% endif %}
+</header>
+<main>{% block body %}{% endblock %}
+<p class="notice">Local security-test app &middot; all data is generated sample data</p></main>
+</body></html>

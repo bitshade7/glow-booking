@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block body %}
+<div class="card"><h2>{{ title }}</h2><div class="grid">
+{% for k, v in rows.items() %}<div class="box"><small>{{ k }}</small><b>{{ v }}</b></div>{% endfor %}
+</div></div>
+{% endblock %}

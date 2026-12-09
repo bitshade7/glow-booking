@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}
+<div class="card"><h2>Staff dashboard</h2>
+<table><tr><th>ID</th><th>Client</th><th>Phone</th><th>Email</th><th>Internal notes</th></tr>
+{% for c in clients %}<tr><td><a href="/clients/{{ c.id }}">#{{ c.id }}</a></td><td>{{ c.full_name }}</td><td>{{ c.phone }}</td><td>{{ c.email }}</td><td>{{ c.internal_notes }}</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

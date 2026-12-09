@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block body %}
+<div class="card"><h2>Client record #{{ c.id }}</h2>
+<div class="grid">
+ <div class="box"><small>Name</small><b>{{ c.full_name }}</b></div>
+ <div class="box"><small>Loyalty points</small><b>{{ c.loyalty_points }}</b></div>
+ <div class="box"><small>Phone</small><b>{{ c.phone }}</b></div>
+ <div class="box"><small>Email</small><b>{{ c.email }}</b></div>
+</div>
+<div class="box" style="margin-bottom:14px"><small>Address</small><b>{{ c.address }}</b></div>
+<div class="box"><small>Internal notes</small><b>{{ c.internal_notes }}</b></div></div>
+{% endblock %}
