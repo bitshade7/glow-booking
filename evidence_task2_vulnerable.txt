@@ -1,0 +1,668 @@
+Local test evidence - own machine (127.0.0.1) only - all data is generated sample data
+
+## P1 - Control: customer A opens OWN booking 101 (must work)
+--- REQUEST ---
+POST /login HTTP/1.1
+Host: 127.0.0.1:5000
+Content-Type: application/x-www-form-urlencoded
+
+username=customerA&password=demo123
+
+<<< RESPONSE
+HTTP/1.1 302 FOUND
+Location: /bookings
+Content-Type: text/html; charset=utf-8
+Set-Cookie: session=eyJuYW1lIjoiQ3VzdG9tZXIgQSAoU2FyYSBEZW1vKSIsInJvbGUiOiJjdXN0b21lciIsInRva2VuIjoiNmU2YTEwYmIwMzg1MTQ3ZDE2N2NhMDM0NWI0ODg1YzgiLCJ1c2VyX2lkIjoyfQ.axldhw.5q0Tl_76QUArOSJl2GAaIKJ3ZSk; HttpOnly; Path=/; SameSite=Lax
+
+(HTML shown as extracted text)
+Redirecting...
+Redirecting...
+You should be redirected automatically to the target URL:
+/bookings
+. If not, click the link.
+--- REQUEST [KEY] ---
+GET /bookings/101 HTTP/1.1
+Host: 127.0.0.1:5000
+Cookie: session=eyJuYW1lIjoiQ3VzdG9tZXIgQSAoU2FyYSBEZW1vKSIsInJvbGUiOiJjdXN0b21lciIsInRva2VuIjoiNmU2YTEwYmIwMzg1MTQ3ZDE2N2NhMDM0NWI0ODg1YzgiLCJ1c2VyX2lkIjoyfQ.axldhw.5q0Tl_76QUArOSJl2GAaIKJ3ZSk
+
+<<< RESPONSE
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+
+(HTML shown as extracted text)
+Glow Beauty Salon
+Glow
+Beauty
+Salon
+Customer A (Sara Demo)
+customer
+Bookings
+My profile
+Logout
+Booking #101
+Customer
+Customer A (Sara Demo)
+Service
+Haircut
+Date & time
+2026-12-10 11:00
+Stylist
+Stylist Zara
+Phone
+0300-1111111
+Email
+sara.demo@example.test
+Notes
+Sample note: trim only
+← Back to bookings
+Local security-test app · all data is generated sample data
+
+## T1 - IDOR: customer A opens customer B's booking page
+--- REQUEST ---
+POST /login HTTP/1.1
+Host: 127.0.0.1:5000
+Content-Type: application/x-www-form-urlencoded
+
+username=customerA&password=demo123
+
+<<< RESPONSE
+HTTP/1.1 302 FOUND
+Location: /bookings
+Content-Type: text/html; charset=utf-8
+Set-Cookie: session=.eJwtyTsKgDAQBcCrhFcppPATv53oDTyAbOIGRGMgaiXeXQTbmRs7OUaL_jpO7ziITkQjBRIDOx9DIvjte_M_JE6_8v5RWuSpUWxVrRNdZpxYXVeFbUiR0YogcR0cpmVGmz0v9sEg2w.axldhw.lcwzEYrmKjxSglA9XTQoDEpP26I; HttpOnly; Path=/; SameSite=Lax
+
+(HTML shown as extracted text)
+Redirecting...
+Redirecting...
+You should be redirected automatically to the target URL:
+/bookings
+. If not, click the link.
+--- REQUEST [KEY] ---
+GET /bookings/201 HTTP/1.1
+Host: 127.0.0.1:5000
+Cookie: session=.eJwtyTsKgDAQBcCrhFcppPATv53oDTyAbOIGRGMgaiXeXQTbmRs7OUaL_jpO7ziITkQjBRIDOx9DIvjte_M_JE6_8v5RWuSpUWxVrRNdZpxYXVeFbUiR0YogcR0cpmVGmz0v9sEg2w.axldhw.lcwzEYrmKjxSglA9XTQoDEpP26I
+
+<<< RESPONSE
+HTTP/1.1 404 NOT FOUND
+Content-Type: text/html; charset=utf-8
+
+(HTML shown as extracted text)
+404 Not Found
+Not Found
+The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.
+
+## T2 - IDOR: customer A calls the booking API for customer B's booking
+--- REQUEST ---
+POST /login HTTP/1.1
+Host: 127.0.0.1:5000
+Content-Type: application/x-www-form-urlencoded
+
+username=customerA&password=demo123
+
+<<< RESPONSE
+HTTP/1.1 302 FOUND
+Location: /bookings
+Content-Type: text/html; charset=utf-8
+Set-Cookie: session=eyJuYW1lIjoiQ3VzdG9tZXIgQSAoU2FyYSBEZW1vKSIsInJvbGUiOiJjdXN0b21lciIsInRva2VuIjoiZjkwM2VjZDRkM2JmOWFhNDNjODg0ZDkwNzBiNDc2ZmYiLCJ1c2VyX2lkIjoyfQ.axldhw.R_MOgk_omJKXi7rofgdSVlXZ2dA; HttpOnly; Path=/; SameSite=Lax
+
+(HTML shown as extracted text)
+Redirecting...
+Redirecting...
+You should be redirected automatically to the target URL:
+/bookings
+. If not, click the link.
+--- REQUEST [KEY] ---
+GET /api/bookings/201 HTTP/1.1
+Host: 127.0.0.1:5000
+Cookie: session=eyJuYW1lIjoiQ3VzdG9tZXIgQSAoU2FyYSBEZW1vKSIsInJvbGUiOiJjdXN0b21lciIsInRva2VuIjoiZjkwM2VjZDRkM2JmOWFhNDNjODg0ZDkwNzBiNDc2ZmYiLCJ1c2VyX2lkIjoyfQ.axldhw.R_MOgk_omJKXi7rofgdSVlXZ2dA
+
+<<< RESPONSE
+HTTP/1.1 404 NOT FOUND
+Content-Type: text/html; charset=utf-8
+
+(HTML shown as extracted text)
+404 Not Found
+Not Found
+The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.
+
+## T3 - IDOR: customer A opens customer B's client record
+--- REQUEST ---
+POST /login HTTP/1.1
+Host: 127.0.0.1:5000
+Content-Type: application/x-www-form-urlencoded
+
+username=customerA&password=demo123
+
+<<< RESPONSE
+HTTP/1.1 302 FOUND
+Location: /bookings
+Content-Type: text/html; charset=utf-8
+Set-Cookie: session=eyJuYW1lIjoiQ3VzdG9tZXIgQSAoU2FyYSBEZW1vKSIsInJvbGUiOiJjdXN0b21lciIsInRva2VuIjoiZTNjM2VmMTUxZjBhMjA5NDAyNWEwY2NlOWM0NDNmZWEiLCJ1c2VyX2lkIjoyfQ.axldhw.c-RGD9yJMhZzMvUV38O99hYf3Cc; HttpOnly; Path=/; SameSite=Lax
+
+(HTML shown as extracted text)
+Redirecting...
+Redirecting...
+You should be redirected automatically to the target URL:
+/bookings
+. If not, click the link.
+--- REQUEST [KEY] ---
+GET /clients/3 HTTP/1.1
+Host: 127.0.0.1:5000
+Cookie: session=eyJuYW1lIjoiQ3VzdG9tZXIgQSAoU2FyYSBEZW1vKSIsInJvbGUiOiJjdXN0b21lciIsInRva2VuIjoiZTNjM2VmMTUxZjBhMjA5NDAyNWEwY2NlOWM0NDNmZWEiLCJ1c2VyX2lkIjoyfQ.axldhw.c-RGD9yJMhZzMvUV38O99hYf3Cc
+
+<<< RESPONSE
+HTTP/1.1 404 NOT FOUND
+Content-Type: text/html; charset=utf-8
+
+(HTML shown as extracted text)
+404 Not Found
+Not Found
+The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.
+
+## T4 - Role: customer A opens the staff-only dashboard
+--- REQUEST ---
+POST /login HTTP/1.1
+Host: 127.0.0.1:5000
+Content-Type: application/x-www-form-urlencoded
+
+username=customerA&password=demo123
+
+<<< RESPONSE
+HTTP/1.1 302 FOUND
+Location: /bookings
+Content-Type: text/html; charset=utf-8
+Set-Cookie: session=eyJuYW1lIjoiQ3VzdG9tZXIgQSAoU2FyYSBEZW1vKSIsInJvbGUiOiJjdXN0b21lciIsInRva2VuIjoiNDU1YzUzN2JkNjIwYjY4NzIzOTk5ZjBhNTFkNzg2NTEiLCJ1c2VyX2lkIjoyfQ.axldiA.tIfdNNlV1spCB4Uy2HIrj4jm-34; HttpOnly; Path=/; SameSite=Lax
+
+(HTML shown as extracted text)
+Redirecting...
+Redirecting...
+You should be redirected automatically to the target URL:
+/bookings
+. If not, click the link.
+--- REQUEST [KEY] ---
+GET /staff/dashboard HTTP/1.1
+Host: 127.0.0.1:5000
+Cookie: session=eyJuYW1lIjoiQ3VzdG9tZXIgQSAoU2FyYSBEZW1vKSIsInJvbGUiOiJjdXN0b21lciIsInRva2VuIjoiNDU1YzUzN2JkNjIwYjY4NzIzOTk5ZjBhNTFkNzg2NTEiLCJ1c2VyX2lkIjoyfQ.axldiA.tIfdNNlV1spCB4Uy2HIrj4jm-34
+
+<<< RESPONSE
+HTTP/1.1 403 FORBIDDEN
+Content-Type: text/html; charset=utf-8
+
+(HTML shown as extracted text)
+403 Forbidden
+Forbidden
+You don't have the permission to access the requested resource. It is either read-protected or not readable by the server.
+
+## P2 - Control: staff opens the staff dashboard (must work)
+--- REQUEST ---
+POST /login HTTP/1.1
+Host: 127.0.0.1:5000
+Content-Type: application/x-www-form-urlencoded
+
+username=staff1&password=demo123
+
+<<< RESPONSE
+HTTP/1.1 302 FOUND
+Location: /bookings
+Content-Type: text/html; charset=utf-8
+Set-Cookie: session=.eJwVyksOQDAURuGtyD82qEtouwcjC5BbrkT0IcVI7F06Pd95ETkILCYOp5dqunnbqlGCk4waOfmCV6mocadDIixYM5ueBuoWRVrpxihHriVyAy3UlfW5JM_7Ctt8PyUKHfI.axldiA.x15cR9d8XeU5ZZNgw8xsAITZ5Ps; HttpOnly; Path=/; SameSite=Lax
+
+(HTML shown as extracted text)
+Redirecting...
+Redirecting...
+You should be redirected automatically to the target URL:
+/bookings
+. If not, click the link.
+--- REQUEST [KEY] ---
+GET /staff/dashboard HTTP/1.1
+Host: 127.0.0.1:5000
+Cookie: session=.eJwVyksOQDAURuGtyD82qEtouwcjC5BbrkT0IcVI7F06Pd95ETkILCYOp5dqunnbqlGCk4waOfmCV6mocadDIixYM5ueBuoWRVrpxihHriVyAy3UlfW5JM_7Ctt8PyUKHfI.axldiA.x15cR9d8XeU5ZZNgw8xsAITZ5Ps
+
+<<< RESPONSE
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+
+(HTML shown as extracted text)
+Glow Beauty Salon
+Glow
+Beauty
+Salon
+Sample Staff Member
+staff
+Bookings
+Staff
+Logout
+Staff dashboard
+ID
+Client
+Phone
+Email
+Internal notes
+#2
+Customer A (Sara Demo)
+0300-1111111
+sara.demo@example.test
+STAFF-ONLY (fake): prefers morning slots
+#3
+Customer B (Bilal Sample)
+0300-2222222
+bilal.sample@example.test
+STAFF-ONLY (fake): VIP, SECRET-B discount 15%
+#4
+Customer C (Hina Fake)
+0300-3333333
+hina.fake@example.test
+STAFF-ONLY (fake): allergy note SECRET-C
+Local security-test app · all data is generated sample data
+
+## T5 - Role: staff opens the owner-only revenue page (customer tried first as control)
+--- REQUEST ---
+POST /login HTTP/1.1
+Host: 127.0.0.1:5000
+Content-Type: application/x-www-form-urlencoded
+
+username=customerA&password=demo123
+
+<<< RESPONSE
+HTTP/1.1 302 FOUND
+Location: /bookings
+Content-Type: text/html; charset=utf-8
+Set-Cookie: session=.eJyrVspLzE1VslJyLi0uyc9NLVJwVNAITixKVHBJzc3XVNJRKsrPAcknQ-WVdJRK8rNT80BCKcZpJqnmFqYGJqnJiUnJ5klpyYmGicnJaWlpFgZJRko6SqXFqUXxmSlKVka1ABZjIcw.axldiA.YsgkQ9lNM4ToZZV0hqW7rzxRGuM; HttpOnly; Path=/; SameSite=Lax
+
+(HTML shown as extracted text)
+Redirecting...
+Redirecting...
+You should be redirected automatically to the target URL:
+/bookings
+. If not, click the link.
+--- REQUEST ---
+GET /owner/revenue HTTP/1.1
+Host: 127.0.0.1:5000
+Cookie: session=.eJyrVspLzE1VslJyLi0uyc9NLVJwVNAITixKVHBJzc3XVNJRKsrPAcknQ-WVdJRK8rNT80BCKcZpJqnmFqYGJqnJiUnJ5klpyYmGicnJaWlpFgZJRko6SqXFqUXxmSlKVka1ABZjIcw.axldiA.YsgkQ9lNM4ToZZV0hqW7rzxRGuM
+
+<<< RESPONSE
+HTTP/1.1 403 FORBIDDEN
+Content-Type: text/html; charset=utf-8
+
+(HTML shown as extracted text)
+403 Forbidden
+Forbidden
+You don't have the permission to access the requested resource. It is either read-protected or not readable by the server.
+--- REQUEST ---
+POST /login HTTP/1.1
+Host: 127.0.0.1:5000
+Content-Type: application/x-www-form-urlencoded
+
+username=staff1&password=demo123
+
+<<< RESPONSE
+HTTP/1.1 302 FOUND
+Location: /bookings
+Content-Type: text/html; charset=utf-8
+Set-Cookie: session=.eJwVyk0OQDAUReGtyB0bVPx3D0YWIK_elQhFqkZi79Lp-c6LQzxhMYq_dmZjlGXJBnrHgBzh3BPeqSJHPDcesCio7KWpnRgaVRFKZ6q5rY2Wrte0PjfDtCps8f1aOh-m.axldiA.y1Y3BjeljS7H3NgQqQ9VFt-tvzo; HttpOnly; Path=/; SameSite=Lax
+
+(HTML shown as extracted text)
+Redirecting...
+Redirecting...
+You should be redirected automatically to the target URL:
+/bookings
+. If not, click the link.
+--- REQUEST [KEY] ---
+GET /owner/revenue HTTP/1.1
+Host: 127.0.0.1:5000
+Cookie: session=.eJwVyk0OQDAUReGtyB0bVPx3D0YWIK_elQhFqkZi79Lp-c6LQzxhMYq_dmZjlGXJBnrHgBzh3BPeqSJHPDcesCio7KWpnRgaVRFKZ6q5rY2Wrte0PjfDtCps8f1aOh-m.axldiA.y1Y3BjeljS7H3NgQqQ9VFt-tvzo
+
+<<< RESPONSE
+HTTP/1.1 403 FORBIDDEN
+Content-Type: text/html; charset=utf-8
+
+(HTML shown as extracted text)
+403 Forbidden
+Forbidden
+You don't have the permission to access the requested resource. It is either read-protected or not readable by the server.
+
+## T6 - Control: /owner/settings is owner-only (customer and staff blocked, owner allowed)
+--- REQUEST ---
+POST /login HTTP/1.1
+Host: 127.0.0.1:5000
+Content-Type: application/x-www-form-urlencoded
+
+username=customerA&password=demo123
+
+<<< RESPONSE
+HTTP/1.1 302 FOUND
+Location: /bookings
+Content-Type: text/html; charset=utf-8
+Set-Cookie: session=eyJuYW1lIjoiQ3VzdG9tZXIgQSAoU2FyYSBEZW1vKSIsInJvbGUiOiJjdXN0b21lciIsInRva2VuIjoiNDk4YmEyMWRmNzU2YWJiNDdiZDE4MzlhM2U3NzllNjAiLCJ1c2VyX2lkIjoyfQ.axldiA.pzdk9DjJ6aKBl09F4jaz0TV7Wq0; HttpOnly; Path=/; SameSite=Lax
+
+(HTML shown as extracted text)
+Redirecting...
+Redirecting...
+You should be redirected automatically to the target URL:
+/bookings
+. If not, click the link.
+--- REQUEST ---
+POST /login HTTP/1.1
+Host: 127.0.0.1:5000
+Content-Type: application/x-www-form-urlencoded
+
+username=staff1&password=demo123
+
+<<< RESPONSE
+HTTP/1.1 302 FOUND
+Location: /bookings
+Content-Type: text/html; charset=utf-8
+Set-Cookie: session=eyJuYW1lIjoiU2FtcGxlIFN0YWZmIE1lbWJlciIsInJvbGUiOiJzdGFmZiIsInRva2VuIjoiZDFkMzRlMmZmZGFlNTg5YjA5YmI3NzQ2NzdmY2FlMjUiLCJ1c2VyX2lkIjoxfQ.axldiQ.2dS_-MH3YRwFjq4pM2PrIvAklrM; HttpOnly; Path=/; SameSite=Lax
+
+(HTML shown as extracted text)
+Redirecting...
+Redirecting...
+You should be redirected automatically to the target URL:
+/bookings
+. If not, click the link.
+--- REQUEST ---
+POST /login HTTP/1.1
+Host: 127.0.0.1:5000
+Content-Type: application/x-www-form-urlencoded
+
+username=owner1&password=demo123
+
+<<< RESPONSE
+HTTP/1.1 302 FOUND
+Location: /bookings
+Content-Type: text/html; charset=utf-8
+Set-Cookie: session=eyJuYW1lIjoiU2FtcGxlIE93bmVyIiwicm9sZSI6Im93bmVyIiwidG9rZW4iOiIxMjZkMzk3ZjQ0ODgxMDEwN2U0ZDlmMGZjYWVhN2FhZiIsInVzZXJfaWQiOjV9.axldiQ.Eues-jSTpCHkkVzioeZ1RyWFgcI; HttpOnly; Path=/; SameSite=Lax
+
+(HTML shown as extracted text)
+Redirecting...
+Redirecting...
+You should be redirected automatically to the target URL:
+/bookings
+. If not, click the link.
+--- REQUEST [KEY] ---
+GET /owner/settings HTTP/1.1
+Host: 127.0.0.1:5000
+Cookie: session=eyJuYW1lIjoiQ3VzdG9tZXIgQSAoU2FyYSBEZW1vKSIsInJvbGUiOiJjdXN0b21lciIsInRva2VuIjoiNDk4YmEyMWRmNzU2YWJiNDdiZDE4MzlhM2U3NzllNjAiLCJ1c2VyX2lkIjoyfQ.axldiA.pzdk9DjJ6aKBl09F4jaz0TV7Wq0
+
+<<< RESPONSE
+HTTP/1.1 403 FORBIDDEN
+Content-Type: text/html; charset=utf-8
+
+(HTML shown as extracted text)
+403 Forbidden
+Forbidden
+You don't have the permission to access the requested resource. It is either read-protected or not readable by the server.
+--- REQUEST [KEY] ---
+GET /owner/settings HTTP/1.1
+Host: 127.0.0.1:5000
+Cookie: session=eyJuYW1lIjoiU2FtcGxlIFN0YWZmIE1lbWJlciIsInJvbGUiOiJzdGFmZiIsInRva2VuIjoiZDFkMzRlMmZmZGFlNTg5YjA5YmI3NzQ2NzdmY2FlMjUiLCJ1c2VyX2lkIjoxfQ.axldiQ.2dS_-MH3YRwFjq4pM2PrIvAklrM
+
+<<< RESPONSE
+HTTP/1.1 403 FORBIDDEN
+Content-Type: text/html; charset=utf-8
+
+(HTML shown as extracted text)
+403 Forbidden
+Forbidden
+You don't have the permission to access the requested resource. It is either read-protected or not readable by the server.
+--- REQUEST [KEY] ---
+GET /owner/settings HTTP/1.1
+Host: 127.0.0.1:5000
+Cookie: session=eyJuYW1lIjoiU2FtcGxlIE93bmVyIiwicm9sZSI6Im93bmVyIiwidG9rZW4iOiIxMjZkMzk3ZjQ0ODgxMDEwN2U0ZDlmMGZjYWVhN2FhZiIsInVzZXJfaWQiOjV9.axldiQ.Eues-jSTpCHkkVzioeZ1RyWFgcI
+
+<<< RESPONSE
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+
+(HTML shown as extracted text)
+Glow Beauty Salon
+Glow
+Beauty
+Salon
+Sample Owner
+owner
+Bookings
+Staff
+Owner
+Logout
+Owner: settings
+Payment gateway key (fake)
+FAKE-KEY-0000-DEMO
+Owner phone (fake)
+0300-9999999
+Local security-test app · all data is generated sample data
+
+## T7 - Logged-out user tries every protected route (must be sent to login or get 401)
+--- REQUEST ---
+GET /bookings HTTP/1.1
+Host: 127.0.0.1:5000
+
+<<< RESPONSE
+HTTP/1.1 302 FOUND
+Location: /login
+Content-Type: text/html; charset=utf-8
+
+(HTML shown as extracted text)
+Redirecting...
+Redirecting...
+You should be redirected automatically to the target URL:
+/login
+. If not, click the link.
+--- REQUEST ---
+GET /bookings/201 HTTP/1.1
+Host: 127.0.0.1:5000
+
+<<< RESPONSE
+HTTP/1.1 302 FOUND
+Location: /login
+Content-Type: text/html; charset=utf-8
+
+(HTML shown as extracted text)
+Redirecting...
+Redirecting...
+You should be redirected automatically to the target URL:
+/login
+. If not, click the link.
+--- REQUEST [KEY] ---
+GET /api/bookings/201 HTTP/1.1
+Host: 127.0.0.1:5000
+
+<<< RESPONSE
+HTTP/1.1 401 UNAUTHORIZED
+Content-Type: application/json
+
+{"error":"login required"}
+
+--- REQUEST ---
+GET /clients/3 HTTP/1.1
+Host: 127.0.0.1:5000
+
+<<< RESPONSE
+HTTP/1.1 302 FOUND
+Location: /login
+Content-Type: text/html; charset=utf-8
+
+(HTML shown as extracted text)
+Redirecting...
+Redirecting...
+You should be redirected automatically to the target URL:
+/login
+. If not, click the link.
+--- REQUEST ---
+GET /staff/dashboard HTTP/1.1
+Host: 127.0.0.1:5000
+
+<<< RESPONSE
+HTTP/1.1 302 FOUND
+Location: /login
+Content-Type: text/html; charset=utf-8
+
+(HTML shown as extracted text)
+Redirecting...
+Redirecting...
+You should be redirected automatically to the target URL:
+/login
+. If not, click the link.
+--- REQUEST ---
+GET /owner/revenue HTTP/1.1
+Host: 127.0.0.1:5000
+
+<<< RESPONSE
+HTTP/1.1 302 FOUND
+Location: /login
+Content-Type: text/html; charset=utf-8
+
+(HTML shown as extracted text)
+Redirecting...
+Redirecting...
+You should be redirected automatically to the target URL:
+/login
+. If not, click the link.
+--- REQUEST ---
+GET /owner/settings HTTP/1.1
+Host: 127.0.0.1:5000
+
+<<< RESPONSE
+HTTP/1.1 302 FOUND
+Location: /login
+Content-Type: text/html; charset=utf-8
+
+(HTML shown as extracted text)
+Redirecting...
+Redirecting...
+You should be redirected automatically to the target URL:
+/login
+. If not, click the link.
+
+## T8 - Session: reuse a session cookie after logout
+--- REQUEST ---
+POST /login HTTP/1.1
+Host: 127.0.0.1:5000
+Content-Type: application/x-www-form-urlencoded
+
+username=customerA&password=demo123
+
+<<< RESPONSE
+HTTP/1.1 302 FOUND
+Location: /bookings
+Content-Type: text/html; charset=utf-8
+Set-Cookie: session=eyJuYW1lIjoiQ3VzdG9tZXIgQSAoU2FyYSBEZW1vKSIsInJvbGUiOiJjdXN0b21lciIsInRva2VuIjoiYjkwZDhjMzdlODA0ZjFlYTJjYjg3MDkxMzUzZDZkNmEiLCJ1c2VyX2lkIjoyfQ.axldiQ.FYSQKtp8LEO_pXMu2RgXH55b6yw; HttpOnly; Path=/; SameSite=Lax
+
+(HTML shown as extracted text)
+Redirecting...
+Redirecting...
+You should be redirected automatically to the target URL:
+/bookings
+. If not, click the link.
+--- REQUEST ---
+GET /bookings HTTP/1.1
+Host: 127.0.0.1:5000
+Cookie: session=eyJuYW1lIjoiQ3VzdG9tZXIgQSAoU2FyYSBEZW1vKSIsInJvbGUiOiJjdXN0b21lciIsInRva2VuIjoiYjkwZDhjMzdlODA0ZjFlYTJjYjg3MDkxMzUzZDZkNmEiLCJ1c2VyX2lkIjoyfQ.axldiQ.FYSQKtp8LEO_pXMu2RgXH55b6yw
+
+<<< RESPONSE
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+
+(HTML shown as extracted text)
+Glow Beauty Salon
+Glow
+Beauty
+Salon
+Customer A (Sara Demo)
+customer
+Bookings
+My profile
+Logout
+My bookings
+ID
+Customer
+Service
+Date & time
+#101
+Customer A (Sara Demo)
+Haircut
+2026-12-10 11:00
+#102
+Customer A (Sara Demo)
+Facial
+2026-12-18 15:30
+Local security-test app · all data is generated sample data
+--- REQUEST [KEY] ---
+# customer A logs out
+GET /logout HTTP/1.1
+Host: 127.0.0.1:5000
+Cookie: session=eyJuYW1lIjoiQ3VzdG9tZXIgQSAoU2FyYSBEZW1vKSIsInJvbGUiOiJjdXN0b21lciIsInRva2VuIjoiYjkwZDhjMzdlODA0ZjFlYTJjYjg3MDkxMzUzZDZkNmEiLCJ1c2VyX2lkIjoyfQ.axldiQ.FYSQKtp8LEO_pXMu2RgXH55b6yw
+
+<<< RESPONSE
+HTTP/1.1 302 FOUND
+Location: /login
+Content-Type: text/html; charset=utf-8
+Set-Cookie: session=; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0; HttpOnly; Path=/; SameSite=Lax
+
+(HTML shown as extracted text)
+Redirecting...
+Redirecting...
+You should be redirected automatically to the target URL:
+/login
+. If not, click the link.
+--- REQUEST [KEY] ---
+# replaying the cookie captured BEFORE logout
+GET /bookings HTTP/1.1
+Host: 127.0.0.1:5000
+Cookie: session=eyJuYW1lIjoiQ3VzdG9tZXIgQSAoU2FyYSBEZW1vKSIsInJvbGUiOiJjdXN0b21lciIsInRva2VuIjoiYjkwZDhjMzdlODA0ZjFlYTJjYjg3MDkxMzUzZDZkNmEiLCJ1c2VyX2lkIjoyfQ.axldiQ.FYSQKtp8LEO_pXMu2RgXH55b6yw
+
+<<< RESPONSE
+HTTP/1.1 302 FOUND
+Location: /login
+Content-Type: text/html; charset=utf-8
+Set-Cookie: session=; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0; HttpOnly; Path=/; SameSite=Lax
+
+(HTML shown as extracted text)
+Redirecting...
+Redirecting...
+You should be redirected automatically to the target URL:
+/login
+. If not, click the link.
+
+## T9 - Session: cookie flags on the login response
+--- REQUEST ---
+POST /login HTTP/1.1
+Host: 127.0.0.1:5000
+Content-Type: application/x-www-form-urlencoded
+
+username=customerA&password=demo123
+
+<<< RESPONSE
+HTTP/1.1 302 FOUND
+Location: /bookings
+Content-Type: text/html; charset=utf-8
+Set-Cookie: session=eyJuYW1lIjoiQ3VzdG9tZXIgQSAoU2FyYSBEZW1vKSIsInJvbGUiOiJjdXN0b21lciIsInRva2VuIjoiOWFmMDBlNTFlOWJhOTM5NTk3NWI0MDY2NWI3NjY1ZTUiLCJ1c2VyX2lkIjoyfQ.axldiQ.erBso2GauXwWsPfZsjDF_Vfnhf0; HttpOnly; Path=/; SameSite=Lax
+
+(HTML shown as extracted text)
+Redirecting...
+Redirecting...
+You should be redirected automatically to the target URL:
+/bookings
+. If not, click the link.
+--- REQUEST [KEY] ---
+# Set-Cookie header seen on the login response above
+
+<<< RESPONSE
+Set-Cookie: session=eyJuYW1lIjoiQ3VzdG9tZXIgQSAoU2FyYSBEZW1vKSIsInJvbGUiOiJjdXN0b21lciIsInRva2VuIjoiOWFmMDBlNTFlOWJhOTM5NTk3NWI0MDY2NWI3NjY1ZTUiLCJ1c2VyX2lkIjoyfQ.axldiQ.erBso2GauXwWsPfZsjDF_Vfnhf0; HttpOnly; Path=/; SameSite=Lax
+HttpOnly present: True
+SameSite present: True
+Secure present: False
+
+## RESULTS
+RESULT|P1|Customer A can open own booking 101|PASS
+RESULT|T1|Customer A blocked from booking 201 (page)|PASS
+RESULT|T2|Customer A blocked from /api/bookings/201|PASS
+RESULT|T3|Customer A blocked from client record 3|PASS
+RESULT|T4|Customer blocked from /staff/dashboard|PASS
+RESULT|P2|Staff can open /staff/dashboard|PASS
+RESULT|T5|Customer blocked from /owner/revenue|PASS
+RESULT|T5b|Staff blocked from /owner/revenue (owner-only)|PASS
+RESULT|T6|/owner/settings: customer blocked, staff blocked, owner allowed|PASS
+RESULT|T7|Logged-out requests rejected on all 7 protected routes|PASS
+RESULT|T8|Old cookie rejected after logout|PASS
+RESULT|T9|Cookie has HttpOnly and SameSite|PASS
